@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const widgetSchema = new mongoose.Schema({
   id:       { type: String, required: true },
   type:     { type: String, required: true }, // bar, line, pie, area, scatter, table, kpi
-  title:    { type: String, default: 'Untitled' },
+  title:    { type: String, default: '' },
   description: { type: String },
   // Grid position
   x:        { type: Number, default: 0 },

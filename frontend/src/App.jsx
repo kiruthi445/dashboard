@@ -51,7 +51,7 @@ export default function App() {
         <Route path="/admin/dashboard" element={
           <ProtectedRoute role="admin"><AdminDashboard /></ProtectedRoute>
         } />
-        <Route path="/configure" element={
+        <Route path="/admin/configure" element={
           <ProtectedRoute role="admin"><DashboardConfig /></ProtectedRoute>
         } />
         <Route path="/orders" element={

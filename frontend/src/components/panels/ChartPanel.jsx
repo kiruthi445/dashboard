@@ -1,7 +1,7 @@
 import { HexColorPicker } from 'react-colorful';
 import { useState } from 'react';
 
-const axisOptions = ['Product','Quantity','Unit price','Total amount','Status','Created by','Duration'];
+const axisOptions = ['Product','Quantity','Unit price','Total amount','Status','Created by','Order date'];
 const typeLabels  = { bar: 'Bar Chart', line: 'Line Chart', area: 'Area Chart', scatter: 'Scatter Plot' };
 
 const PanelLabel = ({ children }) => (

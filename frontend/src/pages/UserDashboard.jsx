@@ -45,6 +45,14 @@ const PRODUCTS = [
   { name: 'VoIP Corporate Package', price: 199.99, desc: 'Enterprise voice over IP', icon: '☎️', tag: 'Enterprise' },
 ];
 
+const TYPE_LABEL = {
+  bar: 'Bar Chart', line: 'Line Chart', area: 'Area Chart',
+  scatter: 'Scatter Plot', pie: 'Pie Chart', kpi: 'KPI', table: 'Table',
+};
+const TYPE_ICON = {
+  bar: '📊', line: '📈', area: '🏔️', scatter: '✦', pie: '🥧', kpi: '🎯', table: '🗂️',
+};
+
 function renderWidget(widget, orders) {
   const props = { config: widget.config || {}, orders };
   switch (widget.type) {
@@ -124,11 +132,11 @@ export default function UserDashboard() {
           ))}
         </div>
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg)', borderRadius: 20, padding: '5px 12px', border: '1px solid var(--border)' }}>
-            <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'linear-gradient(135deg,#6366f1,#06b6d4)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 12, fontWeight: 700 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--primary-light)', borderRadius: 24, padding: '5px 14px 5px 6px', border: '1.5px solid rgba(99,102,241,0.2)' }}>
+            <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'linear-gradient(135deg,#6366f1,#06b6d4)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 12, fontWeight: 800, boxShadow: '0 2px 6px rgba(99,102,241,0.4)' }}>
               {user?.name?.[0]?.toUpperCase()}
             </div>
-            <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--text)' }}>{user?.name}</span>
+            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--primary)' }}>{user?.name}</span>
           </div>
           <button className="btn-secondary" style={{ padding: '6px 14px', fontSize: 13 }} onClick={logout}>Logout</button>
         </div>
@@ -136,23 +144,27 @@ export default function UserDashboard() {
 
       <div className="page">
         {/* KPI strip */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 16, marginBottom: 28 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: 16, marginBottom: 32 }}>
           {KPI_CONFIG.map((k) => (
             <div key={k.label} style={{
-              background: '#fff', borderRadius: 14, padding: '18px 20px',
-              boxShadow: 'var(--shadow-md)', border: '1px solid var(--border)',
-              display: 'flex', alignItems: 'center', gap: 14,
+              background: '#fff', borderRadius: 16, padding: '20px 22px',
+              boxShadow: 'var(--shadow-md)', border: '1px solid var(--border-light)',
+              display: 'flex', alignItems: 'center', gap: 16,
               transition: 'transform 0.2s, box-shadow 0.2s', cursor: 'default',
+              position: 'relative', overflow: 'hidden',
             }}
-              onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = 'var(--shadow-lg)'; }}
+              onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = 'var(--shadow-lg)'; }}
               onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = 'var(--shadow-md)'; }}
             >
-              <div style={{ width: 46, height: 46, borderRadius: 12, background: k.grad, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, flexShrink: 0 }}>
+              <div style={{ position: 'absolute', top: -20, right: -20, width: 80, height: 80, borderRadius: '50%', background: k.grad, opacity: 0.08 }} />
+              <div style={{ width: 48, height: 48, borderRadius: 14, background: k.grad, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0, boxShadow: '0 4px 12px rgba(0,0,0,0.15)' }}>
                 {k.icon}
               </div>
               <div>
-                <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--text)', letterSpacing: '-0.5px' }}>{kpiValues[k.key]}</div>
-                <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 1, fontWeight: 500 }}>{k.label}</div>
+                <div style={{ fontSize: 24, fontWeight: 900, color: 'var(--text)', letterSpacing: '-0.8px', lineHeight: 1.1 }}>
+                  {k.key === 'spent' ? `$${kpiValues[k.key]}` : kpiValues[k.key]}
+                </div>
+                <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 3, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.4px' }}>{k.label}</div>
               </div>
             </div>
           ))}
@@ -182,7 +194,14 @@ export default function UserDashboard() {
                 {userDashboardWidgets.map((widget) => (
                   <div key={widget.id} className="grid-widget">
                     <div className="widget-header-view">
-                      <span className="widget-title">{widget.title || 'Untitled'}</span>
+                      <span style={{ fontSize: 13, marginRight: 6, opacity: 0.85 }}>{TYPE_ICON[widget.type]}</span>
+                      <span className="widget-title">{widget.title || TYPE_LABEL[widget.type] || 'Untitled'}</span>
+                      <span style={{
+                        fontSize: 9, fontWeight: 700, letterSpacing: 0.6,
+                        background: 'rgba(255,255,255,0.18)', color: 'rgba(255,255,255,0.85)',
+                        padding: '2px 8px', borderRadius: 20, textTransform: 'uppercase',
+                        flexShrink: 0, marginLeft: 6,
+                      }}>{TYPE_LABEL[widget.type]}</span>
                     </div>
                     <div className="widget-body">{renderWidget(widget, orders)}</div>
                   </div>
@@ -199,29 +218,31 @@ export default function UserDashboard() {
               <h1>Available Products</h1>
               <button className="btn-primary" onClick={() => { setEditOrder(null); setModalProduct(null); setShowModal(true); }}>+ Place Order</button>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 20 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))', gap: 22 }}>
               {PRODUCTS.map((p) => (
                 <div key={p.name} style={{
-                  background: '#fff', borderRadius: 16, padding: 24,
-                  boxShadow: 'var(--shadow-md)', border: '1px solid var(--border)',
-                  display: 'flex', flexDirection: 'column', gap: 10,
+                  background: '#fff', borderRadius: 18, padding: 26,
+                  boxShadow: 'var(--shadow-md)', border: '1px solid var(--border-light)',
+                  display: 'flex', flexDirection: 'column', gap: 12,
                   transition: 'transform 0.2s, box-shadow 0.2s',
+                  position: 'relative', overflow: 'hidden',
                 }}
-                  onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = 'var(--shadow-lg)'; }}
+                  onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = 'var(--shadow-lg)'; }}
                   onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = 'var(--shadow-md)'; }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <div style={{ width: 52, height: 52, borderRadius: 14, background: 'var(--primary-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26 }}>{p.icon}</div>
-                    <span style={{ fontSize: 10, fontWeight: 700, background: 'var(--primary-light)', color: 'var(--primary)', padding: '3px 8px', borderRadius: 20, letterSpacing: 0.5 }}>{p.tag}</span>
+                  <div style={{ position: 'absolute', top: 0, right: 0, width: 120, height: 120, borderRadius: '50%', background: 'var(--primary-light)', opacity: 0.5, transform: 'translate(40px,-40px)' }} />
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', position: 'relative' }}>
+                    <div style={{ width: 54, height: 54, borderRadius: 15, background: 'linear-gradient(135deg, var(--primary-light), #e0e7ff)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26, boxShadow: '0 2px 8px rgba(99,102,241,0.15)' }}>{p.icon}</div>
+                    <span style={{ fontSize: 10, fontWeight: 800, background: 'linear-gradient(135deg, var(--primary), var(--primary-dark))', color: '#fff', padding: '4px 10px', borderRadius: 20, letterSpacing: 0.5, boxShadow: 'var(--shadow-primary)' }}>{p.tag}</span>
                   </div>
-                  <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--text)' }}>{p.name}</div>
-                  <div style={{ fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>{p.desc}</div>
-                  <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--primary)', letterSpacing: '-0.5px' }}>
+                  <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--text)', lineHeight: 1.3 }}>{p.name}</div>
+                  <div style={{ fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.6 }}>{p.desc}</div>
+                  <div style={{ fontSize: 28, fontWeight: 900, color: 'var(--primary)', letterSpacing: '-1px', lineHeight: 1 }}>
                     ${p.price}<span style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-muted)' }}>/mo</span>
                   </div>
-                  <button className="btn-primary" style={{ width: '100%', marginTop: 4 }}
+                  <button className="btn-primary" style={{ width: '100%', marginTop: 4, justifyContent: 'center', padding: '11px' }}
                     onClick={() => { setEditOrder(null); setModalProduct(p.name); setShowModal(true); }}>
-                    Order Now
+                    Order Now →
                   </button>
                 </div>
               ))}
@@ -244,31 +265,21 @@ export default function UserDashboard() {
                   ].map((f) => (
                     <button key={f.value}
                       onClick={() => { setStatusFilter(f.value); setOrdersPage(0); }}
-                      style={{
-                        padding: '5px 12px', borderRadius: 20, fontSize: 12, fontWeight: 600,
-                        border: '1.5px solid',
-                        cursor: 'pointer', transition: 'all 0.15s',
-                        borderColor: statusFilter === f.value ? 'var(--primary)' : 'var(--border)',
-                        background: statusFilter === f.value ? 'var(--primary-light)' : '#fff',
-                        color: statusFilter === f.value ? 'var(--primary)' : 'var(--text-muted)',
-                      }}>
+                      className={`filter-pill${statusFilter === f.value ? ' active' : ''}`}>
                       {f.label}
                       {f.value !== 'all' && (
-                        <span style={{ marginLeft: 5, fontSize: 11, opacity: 0.7 }}>
-                          ({orders.filter((o) => o.status === f.value).length})
+                        <span style={{ fontSize: 10, opacity: 0.7, background: statusFilter === f.value ? 'rgba(99,102,241,0.15)' : 'var(--surface3)', padding: '1px 6px', borderRadius: 10 }}>
+                          {orders.filter((o) => o.status === f.value).length}
                         </span>
                       )}
                     </button>
                   ))}
                 </div>
                 <div style={{ position: 'relative' }}>
-                  <span style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', fontSize: 14 }}>🔍</span>
+                  <span style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', fontSize: 14, pointerEvents: 'none' }}>🔍</span>
                   <input type="text" placeholder="Search orders…" value={orderSearch}
                     onChange={(e) => { setOrderSearch(e.target.value); setOrdersPage(0); }}
-                    style={{ padding: '8px 12px 8px 32px', border: '1.5px solid var(--border)', borderRadius: 'var(--radius)', fontSize: 13, outline: 'none', width: 200, background: '#fff', fontFamily: 'inherit', transition: 'border-color 0.15s' }}
-                    onFocus={e => e.target.style.borderColor = 'var(--primary)'}
-                    onBlur={e => e.target.style.borderColor = 'var(--border)'}
-                  />
+                    className="search-input" style={{ width: 200 }} />
                 </div>
                 <button className="btn-primary" onClick={() => { setEditOrder(null); setModalProduct(null); setShowModal(true); }}>+ New Order</button>
               </div>
@@ -293,36 +304,36 @@ export default function UserDashboard() {
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 10, fontWeight: 500 }}>
                   Showing {ordersPage * ORDERS_PAGE_SIZE + 1}–{Math.min((ordersPage + 1) * ORDERS_PAGE_SIZE, filteredOrders.length)} of {filteredOrders.length} order{filteredOrders.length !== 1 ? 's' : ''}
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {pagedOrders.map((o) => {
                     const sc = STATUS_COLORS[o.status] || { bg: '#f1f5f9', color: '#475569', dot: '#94a3b8' };
                     return (
                       <div key={o._id} style={{
-                        background: '#fff', borderRadius: 14, padding: '16px 20px',
-                        boxShadow: 'var(--shadow)', border: '1px solid var(--border)',
+                        background: '#fff', borderRadius: 14, padding: '16px 22px',
+                        boxShadow: 'var(--shadow)', border: '1px solid var(--border-light)',
                         display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap',
-                        transition: 'box-shadow 0.15s',
+                        transition: 'box-shadow 0.15s, transform 0.15s',
                       }}
-                        onMouseEnter={e => e.currentTarget.style.boxShadow = 'var(--shadow-md)'}
-                        onMouseLeave={e => e.currentTarget.style.boxShadow = 'var(--shadow)'}
+                        onMouseEnter={e => { e.currentTarget.style.boxShadow = 'var(--shadow-md)'; e.currentTarget.style.transform = 'translateX(2px)'; }}
+                        onMouseLeave={e => { e.currentTarget.style.boxShadow = 'var(--shadow)'; e.currentTarget.style.transform = ''; }}
                       >
-                        <div style={{ width: 40, height: 40, borderRadius: 10, background: 'var(--primary-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, flexShrink: 0 }}>📦</div>
+                        <div style={{ width: 42, height: 42, borderRadius: 12, background: 'linear-gradient(135deg, var(--primary-light), #e0e7ff)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, flexShrink: 0 }}>📦</div>
                         <div style={{ flex: 1, minWidth: 160 }}>
-                          <div style={{ fontWeight: 700, fontSize: 14 }}>{o.product}</div>
-                          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
+                          <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--text)' }}>{o.product}</div>
+                          <div style={{ fontSize: 12, color: 'var(--text-faint)', marginTop: 2, fontFamily: 'monospace' }}>
                             #{String(o._id).slice(-6).toUpperCase()} · {new Date(o.orderDate).toLocaleDateString()}
                           </div>
                         </div>
                         <div style={{ textAlign: 'center', minWidth: 40 }}>
-                          <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 500 }}>QTY</div>
-                          <div style={{ fontWeight: 700, fontSize: 15 }}>{o.quantity}</div>
+                          <div style={{ fontSize: 10, color: 'var(--text-faint)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px' }}>QTY</div>
+                          <div style={{ fontWeight: 800, fontSize: 16, color: 'var(--text)' }}>{o.quantity}</div>
                         </div>
-                        <div style={{ textAlign: 'center', minWidth: 70 }}>
-                          <div style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 500 }}>TOTAL</div>
-                          <div style={{ fontWeight: 800, fontSize: 15, color: 'var(--primary)' }}>${parseFloat(o.totalAmount).toFixed(2)}</div>
+                        <div style={{ textAlign: 'center', minWidth: 80 }}>
+                          <div style={{ fontSize: 10, color: 'var(--text-faint)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px' }}>TOTAL</div>
+                          <div style={{ fontWeight: 900, fontSize: 16, color: 'var(--primary)' }}>${parseFloat(o.totalAmount).toFixed(2)}</div>
                         </div>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '4px 12px', borderRadius: 20, background: sc.bg, color: sc.color, fontSize: 11, fontWeight: 700 }}>
-                          <span style={{ width: 6, height: 6, borderRadius: '50%', background: sc.dot, display: 'inline-block' }} />
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 13px', borderRadius: 20, background: sc.bg, color: sc.color, fontSize: 11, fontWeight: 700, border: `1px solid ${sc.dot}22` }}>
+                          <span style={{ width: 6, height: 6, borderRadius: '50%', background: sc.dot, display: 'inline-block', boxShadow: `0 0 4px ${sc.dot}` }} />
                           {o.status}
                         </span>
                         <div style={{ display: 'flex', gap: 4 }}>
@@ -338,16 +349,12 @@ export default function UserDashboard() {
                   })}
                 </div>
                 {totalOrderPages > 1 && (
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 20 }}>
-                    <button className="btn-secondary" style={{ padding: '6px 14px', fontSize: 13 }}
-                      disabled={ordersPage === 0}
-                      onClick={() => setOrdersPage(p => p - 1)}>← Prev</button>
-                    <span style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 600, minWidth: 80, textAlign: 'center' }}>
+                  <div className="pagination">
+                    <button className="page-btn" disabled={ordersPage === 0} onClick={() => setOrdersPage(p => p - 1)}>← Prev</button>
+                    <span style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 600, minWidth: 90, textAlign: 'center' }}>
                       Page {ordersPage + 1} of {totalOrderPages}
                     </span>
-                    <button className="btn-secondary" style={{ padding: '6px 14px', fontSize: 13 }}
-                      disabled={ordersPage >= totalOrderPages - 1}
-                      onClick={() => setOrdersPage(p => p + 1)}>Next →</button>
+                    <button className="page-btn" disabled={ordersPage >= totalOrderPages - 1} onClick={() => setOrdersPage(p => p + 1)}>Next →</button>
                   </div>
                 )}
               </>

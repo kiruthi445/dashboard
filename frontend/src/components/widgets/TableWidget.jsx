@@ -39,7 +39,7 @@ const STATUS_STYLES = {
 };
 
 export default function TableWidget({ config, orders }) {
-  const { columns = [], sortBy, pagination, applyFilter, filters = [], fontSize = 13, headerBg = '#6366f1' } = config;
+  const { columns = [], sortBy, sortDir = 'Descending', pagination, applyFilter, filters = [], fontSize = 13, headerBg = '#6366f1' } = config;
   const [page, setPage] = useState(0);
   const [filterVals, setFilterVals] = useState({});
 
@@ -70,14 +70,20 @@ export default function TableWidget({ config, orders }) {
     }
   });
 
-  if (sortBy === 'Ascending') {
-    const g = rawMap[columns[0]];
-    if (g) rows.sort((a, b) => String(g(a)).localeCompare(String(g(b))));
-  } else if (sortBy === 'Descending') {
-    const g = rawMap[columns[0]];
-    if (g) rows.sort((a, b) => String(g(b)).localeCompare(String(g(a))));
-  } else if (sortBy === 'Order date') {
-    rows.sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate));
+  if (sortBy === 'Order date') {
+    rows.sort((a, b) => sortDir === 'Ascending'
+      ? new Date(a.orderDate) - new Date(b.orderDate)
+      : new Date(b.orderDate) - new Date(a.orderDate));
+  } else if (sortBy === 'Total amount' || sortBy === 'Quantity') {
+    const rawKey = sortBy === 'Total amount' ? 'totalAmount' : 'quantity';
+    rows.sort((a, b) => sortDir === 'Ascending'
+      ? (parseFloat(a[rawKey]) || 0) - (parseFloat(b[rawKey]) || 0)
+      : (parseFloat(b[rawKey]) || 0) - (parseFloat(a[rawKey]) || 0));
+  } else if (sortBy) {
+    const g = rawMap[sortBy];
+    if (g) rows.sort((a, b) => sortDir === 'Ascending'
+      ? String(g(a)).localeCompare(String(g(b)))
+      : String(g(b)).localeCompare(String(g(a))));
   }
 
   const pageSize   = parseInt(pagination) || rows.length || 10;
@@ -155,14 +161,13 @@ export default function TableWidget({ config, orders }) {
       </div>
 
       {totalPages > 1 && (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 10px', borderTop: '1px solid var(--border)', flexShrink: 0, background: '#fafbff' }}>
-          <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{rows.length} rows</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 12px', borderTop: '1px solid var(--border-light)', flexShrink: 0, background: 'var(--surface2)' }}>
+          <span style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 500 }}>{rows.length} rows · page {page + 1}/{totalPages}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
             <button onClick={() => setPage(p => Math.max(0, p - 1))} disabled={page === 0}
-              style={{ width: 26, height: 26, border: '1px solid var(--border)', borderRadius: 6, background: page === 0 ? 'var(--bg)' : '#fff', cursor: page === 0 ? 'default' : 'pointer', fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>‹</button>
-            <span style={{ fontSize: 11, color: 'var(--text)', fontWeight: 600, minWidth: 50, textAlign: 'center' }}>{page + 1} / {totalPages}</span>
+              style={{ width: 28, height: 28, border: '1.5px solid var(--border)', borderRadius: 7, background: page === 0 ? 'var(--surface3)' : '#fff', cursor: page === 0 ? 'default' : 'pointer', fontSize: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', color: page === 0 ? 'var(--text-faint)' : 'var(--text)', transition: 'all 0.15s' }}>‹</button>
             <button onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))} disabled={page === totalPages - 1}
-              style={{ width: 26, height: 26, border: '1px solid var(--border)', borderRadius: 6, background: page === totalPages - 1 ? 'var(--bg)' : '#fff', cursor: page === totalPages - 1 ? 'default' : 'pointer', fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>›</button>
+              style={{ width: 28, height: 28, border: '1.5px solid var(--border)', borderRadius: 7, background: page === totalPages - 1 ? 'var(--surface3)' : '#fff', cursor: page === totalPages - 1 ? 'default' : 'pointer', fontSize: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', color: page === totalPages - 1 ? 'var(--text-faint)' : 'var(--text)', transition: 'all 0.15s' }}>›</button>
           </div>
         </div>
       )}

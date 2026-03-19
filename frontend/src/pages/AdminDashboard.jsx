@@ -37,6 +37,14 @@ const KPI_CONFIG = [
   { label: 'Revenue',      icon: '💰', grad: 'linear-gradient(135deg,#ef4444,#f87171)', key: 'revenue' },
 ];
 
+const TYPE_LABEL = {
+  bar: 'Bar Chart', line: 'Line Chart', area: 'Area Chart',
+  scatter: 'Scatter Plot', pie: 'Pie Chart', kpi: 'KPI', table: 'Table',
+};
+const TYPE_ICON = {
+  bar: '📊', line: '📈', area: '🏔️', scatter: '✦', pie: '🥧', kpi: '🎯', table: '🗂️',
+};
+
 function renderWidget(widget, orders) {
   const props = { config: widget.config || {}, orders };
   switch (widget.type) {
@@ -103,7 +111,7 @@ export default function AdminDashboard() {
         <div className="nav-brand">
           <span className="brand-icon">⬡</span>
           <span>Halleyx</span>
-          <span style={{ fontSize: 11, fontWeight: 600, background: 'linear-gradient(135deg,#6366f1,#06b6d4)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', marginLeft: 2 }}>ADMIN</span>
+          <span style={{ fontSize: 10, fontWeight: 700, background: 'linear-gradient(135deg,#6366f1,#06b6d4)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', marginLeft: 2, letterSpacing: 1.5, textTransform: 'uppercase' }}>ADMIN</span>
         </div>
         <div className="nav-links">
           {[
@@ -117,11 +125,11 @@ export default function AdminDashboard() {
           ))}
         </div>
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg)', borderRadius: 20, padding: '5px 12px', border: '1px solid var(--border)' }}>
-            <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'linear-gradient(135deg,#6366f1,#06b6d4)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 12, fontWeight: 700 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--primary-light)', borderRadius: 24, padding: '5px 14px 5px 6px', border: '1.5px solid rgba(99,102,241,0.2)' }}>
+            <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'linear-gradient(135deg,#6366f1,#06b6d4)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 12, fontWeight: 800, boxShadow: '0 2px 6px rgba(99,102,241,0.4)' }}>
               {user?.name?.[0]?.toUpperCase()}
             </div>
-            <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--text)' }}>{user?.name}</span>
+            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--primary)' }}>{user?.name}</span>
           </div>
           <button className="btn-secondary" style={{ padding: '6px 14px', fontSize: 13 }} onClick={logout}>Logout</button>
         </div>
@@ -129,23 +137,27 @@ export default function AdminDashboard() {
 
       <div className="page">
         {/* KPI strip */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 16, marginBottom: 28 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: 16, marginBottom: 32 }}>
           {KPI_CONFIG.map((k) => (
             <div key={k.label} style={{
-              background: '#fff', borderRadius: 14, padding: '18px 20px',
-              boxShadow: 'var(--shadow-md)', border: '1px solid var(--border)',
-              display: 'flex', alignItems: 'center', gap: 14,
+              background: '#fff', borderRadius: 16, padding: '20px 22px',
+              boxShadow: 'var(--shadow-md)', border: '1px solid var(--border-light)',
+              display: 'flex', alignItems: 'center', gap: 16,
               transition: 'transform 0.2s, box-shadow 0.2s',
+              position: 'relative', overflow: 'hidden',
             }}
-              onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = 'var(--shadow-lg)'; }}
+              onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = 'var(--shadow-lg)'; }}
               onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = 'var(--shadow-md)'; }}
             >
-              <div style={{ width: 46, height: 46, borderRadius: 12, background: k.grad, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, flexShrink: 0 }}>
+              <div style={{ position: 'absolute', top: -20, right: -20, width: 80, height: 80, borderRadius: '50%', background: k.grad, opacity: 0.08 }} />
+              <div style={{ width: 48, height: 48, borderRadius: 14, background: k.grad, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0, boxShadow: '0 4px 12px rgba(0,0,0,0.15)' }}>
                 {k.icon}
               </div>
               <div>
-                <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--text)', letterSpacing: '-0.5px' }}>{kpiValues[k.key]}</div>
-                <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 1, fontWeight: 500 }}>{k.label}</div>
+                <div style={{ fontSize: 24, fontWeight: 900, color: 'var(--text)', letterSpacing: '-0.8px', lineHeight: 1.1 }}>
+                  {k.key === 'revenue' ? `$${kpiValues[k.key]}` : kpiValues[k.key]}
+                </div>
+                <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 3, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.4px' }}>{k.label}</div>
               </div>
             </div>
           ))}
@@ -160,7 +172,7 @@ export default function AdminDashboard() {
                 <select value={dateRange} onChange={(e) => setDateRange(e.target.value)} className="date-select">
                   {DATE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
-                <button className="btn-primary" onClick={() => navigate('/configure')}>⚙️ Configure</button>
+                <button className="btn-primary" onClick={() => navigate('/admin/configure')}>⚙️ Configure</button>
               </div>
             </div>
             {dashboardWidgets.length === 0 ? (
@@ -175,7 +187,14 @@ export default function AdminDashboard() {
                 {dashboardWidgets.map((widget) => (
                   <div key={widget.id} className="grid-widget">
                     <div className="widget-header-view">
-                      <span className="widget-title">{widget.title || 'Untitled'}</span>
+                      <span style={{ fontSize: 13, marginRight: 6, opacity: 0.85 }}>{TYPE_ICON[widget.type]}</span>
+                      <span className="widget-title">{widget.title || TYPE_LABEL[widget.type] || 'Untitled'}</span>
+                      <span style={{
+                        fontSize: 9, fontWeight: 700, letterSpacing: 0.6,
+                        background: 'rgba(255,255,255,0.18)', color: 'rgba(255,255,255,0.85)',
+                        padding: '2px 8px', borderRadius: 20, textTransform: 'uppercase',
+                        flexShrink: 0, marginLeft: 6,
+                      }}>{TYPE_LABEL[widget.type]}</span>
                     </div>
                     <div className="widget-body">{renderWidget(widget, orders)}</div>
                   </div>
@@ -203,27 +222,21 @@ export default function AdminDashboard() {
                   ].map((f) => (
                     <button key={f.value}
                       onClick={() => { setStatusFilter(f.value); setOrdersPage(0); }}
-                      style={{
-                        padding: '5px 12px', borderRadius: 20, fontSize: 12, fontWeight: 600,
-                        border: '1.5px solid', cursor: 'pointer', transition: 'all 0.15s',
-                        borderColor: statusFilter === f.value ? 'var(--primary)' : 'var(--border)',
-                        background: statusFilter === f.value ? 'var(--primary-light)' : '#fff',
-                        color: statusFilter === f.value ? 'var(--primary)' : 'var(--text-muted)',
-                      }}>
+                      className={`filter-pill${statusFilter === f.value ? ' active' : ''}`}>
                       {f.label}
                       {f.value !== 'all' && (
-                        <span style={{ marginLeft: 5, fontSize: 11, opacity: 0.7 }}>
-                          ({orders.filter((o) => o.status === f.value).length})
+                        <span style={{ fontSize: 10, opacity: 0.7, background: statusFilter === f.value ? 'rgba(99,102,241,0.15)' : 'var(--surface3)', padding: '1px 6px', borderRadius: 10 }}>
+                          {orders.filter((o) => o.status === f.value).length}
                         </span>
                       )}
                     </button>
                   ))}
                 </div>
                 <div style={{ position: 'relative' }}>
-                  <span style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', fontSize: 14 }}>🔍</span>
+                  <span style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', fontSize: 14, pointerEvents: 'none' }}>🔍</span>
                   <input type="text" placeholder="Search orders…" value={search}
                     onChange={(e) => { setSearch(e.target.value); setOrdersPage(0); }}
-                    style={{ padding: '8px 12px 8px 32px', border: '1.5px solid var(--border)', borderRadius: 'var(--radius)', fontSize: 13, outline: 'none', width: 220, background: '#fff', fontFamily: 'inherit' }} />
+                    className="search-input" style={{ width: 220 }} />
                 </div>
                 <button className="btn-primary" onClick={() => { setEditOrder(null); setShowModal(true); }}>+ Create Order</button>
               </div>
@@ -299,16 +312,12 @@ export default function AdminDashboard() {
                   </table>
                 </div>
                 {totalOrderPages > 1 && (
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 16 }}>
-                    <button className="btn-secondary" style={{ padding: '6px 14px', fontSize: 13 }}
-                      disabled={ordersPage === 0}
-                      onClick={() => setOrdersPage(p => p - 1)}>← Prev</button>
-                    <span style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 600, minWidth: 80, textAlign: 'center' }}>
+                  <div className="pagination">
+                    <button className="page-btn" disabled={ordersPage === 0} onClick={() => setOrdersPage(p => p - 1)}>← Prev</button>
+                    <span style={{ fontSize: 13, color: 'var(--text-muted)', fontWeight: 600, minWidth: 90, textAlign: 'center' }}>
                       Page {ordersPage + 1} of {totalOrderPages}
                     </span>
-                    <button className="btn-secondary" style={{ padding: '6px 14px', fontSize: 13 }}
-                      disabled={ordersPage >= totalOrderPages - 1}
-                      onClick={() => setOrdersPage(p => p + 1)}>Next →</button>
+                    <button className="page-btn" disabled={ordersPage >= totalOrderPages - 1} onClick={() => setOrdersPage(p => p + 1)}>Next →</button>
                   </div>
                 )}
               </>

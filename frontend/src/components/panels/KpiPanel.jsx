@@ -4,10 +4,19 @@ const PanelLabel = ({ children }) => (
   </label>
 );
 
+const METRICS = ['Customer ID','Customer name','Email id','Address','Order date','Product','Created by','Status','Total amount','Unit price','Quantity'];
+const NUMERIC_METRICS = ['Total amount','Unit price','Quantity'];
+
 export default function KpiPanel({ config, onChange }) {
-  const metrics = ['Customer ID','Customer name','Email id','Address','Order date','Product','Created by','Status','Total amount','Unit price','Quantity'];
-  const numericMetrics = ['Total amount','Unit price','Quantity'];
-  const isNumeric = numericMetrics.includes(config.metric);
+  const isNumeric = NUMERIC_METRICS.includes(config.metric);
+
+  const handleMetricChange = (metric) => {
+    onChange('metric', metric);
+    // If switching away from numeric, reset aggregation to Count (always valid)
+    if (!NUMERIC_METRICS.includes(metric) && config.aggregation && config.aggregation !== 'Count') {
+      onChange('aggregation', 'Count');
+    }
+  };
 
   return (
     <div className="panel-section">
@@ -32,18 +41,21 @@ export default function KpiPanel({ config, onChange }) {
       </div>
 
       <PanelLabel>Metric</PanelLabel>
-      <select value={config.metric || ''} onChange={(e) => onChange('metric', e.target.value)}>
+      <select value={config.metric || ''} onChange={(e) => handleMetricChange(e.target.value)}>
         <option value="">— Select metric —</option>
-        {metrics.map((m) => <option key={m}>{m}</option>)}
+        {METRICS.map((m) => <option key={m}>{m}</option>)}
       </select>
 
       <PanelLabel>Aggregation</PanelLabel>
-      <select value={config.aggregation || ''} onChange={(e) => onChange('aggregation', e.target.value)} disabled={!isNumeric}
-        style={{ opacity: isNumeric ? 1 : 0.5 }}>
+      <select value={config.aggregation || ''} onChange={(e) => onChange('aggregation', e.target.value)}>
         <option value="">— Select —</option>
-        {['Sum','Average','Count'].map((a) => <option key={a}>{a}</option>)}
+        <option value="Count">Count</option>
+        {isNumeric && <option value="Sum">Sum</option>}
+        {isNumeric && <option value="Average">Average</option>}
       </select>
-      {!isNumeric && <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>Only available for numeric metrics</span>}
+      {!isNumeric && config.metric && (
+        <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>Sum / Average only available for numeric metrics</span>
+      )}
 
       <div className="row-2">
         <div>

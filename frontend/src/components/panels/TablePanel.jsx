@@ -67,14 +67,26 @@ export default function TablePanel({ config, onChange }) {
 
       <div className="row-2">
         <div>
-          <PanelLabel>Sort By</PanelLabel>
+          <PanelLabel>Sort By Field</PanelLabel>
           <select value={config.sortBy || ''} onChange={(e) => onChange('sortBy', e.target.value)}>
             <option value="">— None —</option>
-            <option>Ascending</option>
-            <option>Descending</option>
-            <option>Order date</option>
+            <option value="Order date">Order date</option>
+            <option value="Total amount">Total amount</option>
+            <option value="Quantity">Quantity</option>
+            <option value="Status">Status</option>
+            <option value="Product">Product</option>
           </select>
         </div>
+        <div>
+          <PanelLabel>Sort Direction</PanelLabel>
+          <select value={config.sortDir || 'Descending'} onChange={(e) => onChange('sortDir', e.target.value)}>
+            <option value="Descending">Descending</option>
+            <option value="Ascending">Ascending</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="row-2">
         <div>
           <PanelLabel>Rows per page</PanelLabel>
           <select value={config.pagination || ''} onChange={(e) => onChange('pagination', e.target.value)}>
@@ -82,34 +94,41 @@ export default function TablePanel({ config, onChange }) {
             <option>5</option>
             <option>10</option>
             <option>15</option>
+            <option>20</option>
           </select>
         </div>
-      </div>
-
-      <div className="row-2">
         <div>
           <PanelLabel>Font Size</PanelLabel>
           <input type="number" min={12} max={18} value={config.fontSize || 13}
             onChange={(e) => onChange('fontSize', Math.min(18, Math.max(12, parseInt(e.target.value) || 13)))} />
         </div>
-        <div>
-          <PanelLabel>Header Color</PanelLabel>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <div onClick={() => setShowPicker(p => !p)} style={{ width: 32, height: 32, borderRadius: 8, background: config.headerBg || '#6366f1', border: '2px solid var(--border)', cursor: 'pointer' }} />
-            <input value={config.headerBg || '#6366f1'} onChange={(e) => onChange('headerBg', e.target.value)} style={{ fontFamily: 'monospace', fontSize: 11 }} />
-          </div>
-        </div>
       </div>
 
-      {showPicker && (
-        <div style={{ marginTop: 8, borderRadius: 10, overflow: 'hidden', boxShadow: 'var(--shadow-md)' }}>
-          <HexColorPicker color={config.headerBg || '#6366f1'} onChange={(c) => onChange('headerBg', c)} style={{ width: '100%' }} />
+      <div>
+        <PanelLabel>Header Color</PanelLabel>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div onClick={() => setShowPicker(p => !p)} style={{
+            width: 32, height: 32, borderRadius: 8,
+            background: config.headerBg || '#6366f1',
+            border: '2px solid var(--border)', cursor: 'pointer',
+            boxShadow: '0 2px 6px rgba(0,0,0,0.1)', transition: 'transform 0.15s',
+          }}
+            onMouseEnter={e => e.currentTarget.style.transform = 'scale(1.1)'}
+            onMouseLeave={e => e.currentTarget.style.transform = ''}
+          />
+          <input value={config.headerBg || '#6366f1'} onChange={(e) => onChange('headerBg', e.target.value)}
+            style={{ fontFamily: 'monospace', fontSize: 12, width: 100 }} placeholder="#hex" />
         </div>
-      )}
+        {showPicker && (
+          <div style={{ marginTop: 8, borderRadius: 10, overflow: 'hidden', boxShadow: 'var(--shadow-md)' }}>
+            <HexColorPicker color={config.headerBg || '#6366f1'} onChange={(c) => onChange('headerBg', c)} style={{ width: '100%' }} />
+          </div>
+        )}
+      </div>
 
       <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', padding: '8px 10px', background: 'var(--bg)', borderRadius: 8 }}>
         <input type="checkbox" checked={!!config.applyFilter} onChange={(e) => onChange('applyFilter', e.target.checked)} />
-        <span style={{ fontSize: 13, fontWeight: 500 }}>Apply filters</span>
+        <span style={{ fontSize: 13, fontWeight: 500 }}>Apply column filters</span>
       </label>
 
       {config.applyFilter && (

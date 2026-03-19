@@ -86,12 +86,12 @@ export default function DashboardConfig() {
       return [...prev, {
         id,
         type: catalogItem.type,
-        title: 'Untitled',
+        title: catalogItem.label,
         x, y,
         w: catalogItem.defaultW,
         h: catalogItem.defaultH,
         config: {
-          title: 'Untitled',
+          title: catalogItem.label,
           w: catalogItem.defaultW,
           h: catalogItem.defaultH,
           type: catalogItem.type,
@@ -142,7 +142,7 @@ export default function DashboardConfig() {
     const cfg = selectedWidget.config;
     setWidgets((prev) => prev.map((w) => w.id === selectedWidget.id ? {
       ...w,
-      title: cfg.title || 'Untitled',
+      title: cfg.title || TYPE_LABEL[w.type] || 'Untitled',
       w: Math.max(1, cfg.w || w.w),
       h: Math.max(1, cfg.h || w.h),
       config: cfg,
@@ -262,7 +262,7 @@ export default function DashboardConfig() {
             </div>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button className="btn-secondary" onClick={() => navigate('/')}>Cancel</button>
+            <button className="btn-secondary" onClick={() => navigate('/admin/dashboard')}>Cancel</button>
             <button className="btn-primary" onClick={handleSave} disabled={saving}
               style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               {saving ? (
@@ -297,7 +297,7 @@ export default function DashboardConfig() {
             {widgets.map((widget) => (
               <div key={widget.id} className="grid-widget">
                 <div className="widget-drag-handle">
-                  <span className="widget-title">{widget.title || 'Untitled'}</span>
+                  <span className="widget-title">{widget.title || TYPE_LABEL[widget.type] || widget.type}</span>
                   <span style={{
                     fontSize: 9, fontWeight: 700, letterSpacing: 0.5,
                     background: 'rgba(255,255,255,0.18)', color: 'rgba(255,255,255,0.9)',

@@ -83,10 +83,10 @@ export default function UserDashboardConfig() {
     setWidgets((prev) => {
       const { x, y } = findPosition(prev, catalogItem.defaultW);
       return [...prev, {
-        id, type: catalogItem.type, title: 'Untitled', x, y,
+        id, type: catalogItem.type, title: catalogItem.label, x, y,
         w: catalogItem.defaultW, h: catalogItem.defaultH,
         config: {
-          title: 'Untitled', w: catalogItem.defaultW, h: catalogItem.defaultH, type: catalogItem.type,
+          title: catalogItem.label, w: catalogItem.defaultW, h: catalogItem.defaultH, type: catalogItem.type,
           // default axes for chart widgets so they show data immediately
           ...(['bar','line','area','scatter'].includes(catalogItem.type) && {
             xAxis: 'Product',
@@ -132,7 +132,7 @@ export default function UserDashboardConfig() {
     if (!selectedWidget) return;
     const cfg = selectedWidget.config;
     setWidgets((prev) => prev.map((w) => w.id === selectedWidget.id ? {
-      ...w, title: cfg.title || 'Untitled',
+      ...w, title: cfg.title || TYPE_LABEL[w.type] || 'Untitled',
       w: Math.max(1, cfg.w || w.w), h: Math.max(1, cfg.h || w.h), config: cfg,
     } : w));
     setSelectedWidget(null);
@@ -269,7 +269,7 @@ export default function UserDashboardConfig() {
             {widgets.map((widget) => (
               <div key={widget.id} className="grid-widget">
                 <div className="widget-drag-handle">
-                  <span className="widget-title">{widget.title || 'Untitled'}</span>
+                  <span className="widget-title">{widget.title || TYPE_LABEL[widget.type] || widget.type}</span>
                   <span style={{
                     fontSize: 9, fontWeight: 700, letterSpacing: 0.5,
                     background: 'rgba(255,255,255,0.18)', color: 'rgba(255,255,255,0.9)',

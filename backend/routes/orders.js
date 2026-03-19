@@ -36,9 +36,18 @@ router.post('/', authenticate, async (req, res) => {
   try {
     const Order = getOrder();
     const data = { ...req.body };
-    data.totalAmount = (data.quantity || 0) * (parseFloat(data.unitPrice) || 0);
+
+    // Ensure numeric values are properly typed and in range
+    const quantity = parseInt(data.quantity, 10);
+    const unitPrice = parseFloat(data.unitPrice);
+    data.quantity = Number.isFinite(quantity) && quantity > 0 ? quantity : 1;
+    data.unitPrice = Number.isFinite(unitPrice) && unitPrice >= 0 ? unitPrice : 0;
+
+    data.totalAmount = data.quantity * data.unitPrice;
     data.userId = req.user.id;
     data.userName = req.user.name;
+    // Ensure createdBy is always set (even if frontend sends it empty)
+    data.createdBy = req.user.name;
     const order = await Order.create(data);
     res.status(201).json(order);
   } catch (err) { res.status(400).json({ error: err.message }); }
@@ -54,7 +63,19 @@ router.put('/:id', authenticate, async (req, res) => {
       return res.status(403).json({ error: 'Not allowed' });
     }
     const data = { ...req.body };
-    if (data.quantity && data.unitPrice) data.totalAmount = data.quantity * parseFloat(data.unitPrice);
+    if (data.quantity !== undefined) {
+      const quantity = parseInt(data.quantity, 10);
+      if (Number.isFinite(quantity)) data.quantity = quantity;
+    }
+    if (data.unitPrice !== undefined) {
+      const unitPrice = parseFloat(data.unitPrice);
+      if (Number.isFinite(unitPrice)) data.unitPrice = unitPrice;
+    }
+    if (data.quantity !== undefined && data.unitPrice !== undefined) {
+      if (Number.isFinite(data.quantity) && Number.isFinite(data.unitPrice)) {
+        data.totalAmount = data.quantity * data.unitPrice;
+      }
+    }
     const updated = await Order.findByIdAndUpdate(req.params.id, data, { new: true, runValidators: true });
     res.json(updated);
   } catch (err) { res.status(400).json({ error: err.message }); }

@@ -7,7 +7,7 @@ import {
 const fieldMap = {
   Product: 'product', Quantity: 'quantity', 'Unit price': 'unitPrice',
   'Total amount': 'totalAmount', Status: 'status', 'Created by': 'createdBy',
-  Duration: 'orderDate',
+  'Order date': 'orderDate',
 };
 
 function buildChartData(orders, xKey, yKey) {
@@ -24,14 +24,17 @@ const CustomTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
   return (
     <div style={{
-      background: '#fff', border: '1px solid var(--border)',
-      borderRadius: 10, padding: '8px 14px',
-      boxShadow: 'var(--shadow-md)', fontSize: 12,
+      background: 'rgba(255,255,255,0.97)', border: '1px solid var(--border-light)',
+      borderRadius: 12, padding: '10px 16px',
+      boxShadow: 'var(--shadow-lg)', fontSize: 12,
+      backdropFilter: 'blur(8px)',
     }}>
-      <div style={{ fontWeight: 700, color: 'var(--text)', marginBottom: 4 }}>{label}</div>
+      <div style={{ fontWeight: 700, marginBottom: 6, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted)' }}>{label}</div>
       {payload.map((p, i) => (
-        <div key={i} style={{ color: p.color, fontWeight: 600 }}>
-          {p.name}: {typeof p.value === 'number' ? p.value.toLocaleString() : p.value}
+        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, color: 'var(--text)' }}>
+          <span style={{ width: 8, height: 8, borderRadius: '50%', background: p.color, display: 'inline-block', flexShrink: 0 }} />
+          <span style={{ color: 'var(--text-muted)', fontWeight: 500 }}>{p.name}:</span>
+          <span style={{ color: p.color }}>{typeof p.value === 'number' ? p.value.toLocaleString() : p.value}</span>
         </div>
       ))}
     </div>
@@ -48,21 +51,22 @@ export default function ChartWidget({ config, orders }) {
 
   if (!data.length) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--text-muted)', fontSize: 12 }}>
-        No data — select X and Y axis in settings
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'var(--text-muted)', gap: 8 }}>
+        <span style={{ fontSize: 28, opacity: 0.4 }}>📊</span>
+        <span style={{ fontSize: 12, fontWeight: 500 }}>Select X and Y axis in settings</span>
       </div>
     );
   }
 
-  const commonProps = { data, margin: { top: 10, right: 10, left: 0, bottom: 36 } };
+  const commonProps = { data, margin: { top: 12, right: 12, left: -8, bottom: 40 } };
 
   const axis = (
     <>
-      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-      <XAxis dataKey="x" tick={{ fontSize: 10, fill: '#94a3b8' }} angle={-30} textAnchor="end" />
-      <YAxis tick={{ fontSize: 10, fill: '#94a3b8' }} />
-      <Tooltip content={<CustomTooltip />} />
-      <Legend iconType="circle" iconSize={8} formatter={(v) => <span style={{ fontSize: 11, color: 'var(--text)' }}>{v}</span>} />
+      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+      <XAxis dataKey="x" tick={{ fontSize: 10, fill: '#94a3b8', fontWeight: 500 }} angle={-30} textAnchor="end" axisLine={false} tickLine={false} />
+      <YAxis tick={{ fontSize: 10, fill: '#94a3b8', fontWeight: 500 }} axisLine={false} tickLine={false} />
+      <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(99,102,241,0.05)' }} />
+      <Legend iconType="circle" iconSize={7} formatter={(v) => <span style={{ fontSize: 11, color: 'var(--text-secondary)', fontWeight: 500 }}>{v}</span>} />
     </>
   );
 
