@@ -1,0 +1,3 @@
+{"name":"John Doe","email":"user@halleyx.com","password":"$2b$10$3X6qU8lZG5l6/j0m/cEjzubnrThhWJ0/QTSsd9gXh.OxvsQV4uLB2","role":"user","createdAt":{"$$date":1773826833409},"_id":"6h5DA2KKcTrpTXqc"}
+{"name":"Admin","email":"admin@halleyx.com","password":"$2b$10$3kfCHTQsOVODeroqHEyS6uRhkZTrWVKFHUA4FKklDWNjWAW9BwJhu","role":"admin","createdAt":{"$$date":1773826833214},"_id":"Q615t42WsjAHHu8g"}
+{"name":"admin","email":"admin@gmail.com","password":"$2b$10$8EGL4Dte2eDjtHC/uDYqHu9MejSuOyjxeq7WaDaSbs6d1KH26adwO","role":"admin","createdAt":{"$$date":1773827027758},"_id":"lFWuDkj89vaivbLt"}
